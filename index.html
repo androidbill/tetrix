@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Tetrix</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#080a12">
+<meta name="description" content="Tetrix - the 1985 falling-block classic, rebuilt for your thumbs.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tetrix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-stack" aria-hidden="true">
+  <div class="bg-wash"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<!-- ============================ HOME ============================ -->
+<section class="screen is-active" id="screen-home">
+  <div class="home-inner">
+    <div class="logo" id="logo-slot"></div>
+
+    <h1 class="wordmark"><span>TETRIX</span></h1>
+    <p class="tagline">Ten wide, twenty deep, no mercy.</p>
+
+    <div class="home-actions">
+      <button class="btn btn-key" id="btn-play">
+        <span class="btn-label">Play</span>
+        <span class="btn-sub" id="btn-play-sub">A-Type &middot; Level 0</span>
+      </button>
+
+      <div class="mode-pick" id="mode-pick">
+        <button class="seg on" data-mode="a">
+          <b>A-Type</b><i>Endless. Stack until you top out.</i>
+        </button>
+        <button class="seg" data-mode="b">
+          <b>B-Type</b><i>Clear 25 lines off a starting mess.</i>
+        </button>
+      </div>
+
+      <div class="dial-row">
+        <div class="dial" id="dial-level">
+          <span class="dial-l">Level</span>
+          <div class="dial-ctl">
+            <button class="dial-b" data-dial="level" data-step="-1">&minus;</button>
+            <span class="dial-v" id="dial-level-v">0</span>
+            <button class="dial-b" data-dial="level" data-step="1">+</button>
+          </div>
+        </div>
+        <div class="dial" id="dial-height" hidden>
+          <span class="dial-l">Height</span>
+          <div class="dial-ctl">
+            <button class="dial-b" data-dial="height" data-step="-1">&minus;</button>
+            <span class="dial-v" id="dial-height-v">0</span>
+            <button class="dial-b" data-dial="height" data-step="1">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-row">
+        <button class="btn btn-ghost" id="btn-how">How to Play</button>
+        <button class="btn btn-ghost" id="btn-scores">High Scores</button>
+      </div>
+      <div class="home-row">
+        <button class="btn btn-ghost" id="btn-settings">Settings</button>
+        <button class="btn btn-ghost" id="btn-about">About</button>
+      </div>
+    </div>
+
+    <div class="home-stats">
+      <div class="hs"><span class="hs-n" id="hs-score">0</span><span class="hs-l">Top Score</span></div>
+      <div class="hs-div"></div>
+      <div class="hs"><span class="hs-n" id="hs-lines">0</span><span class="hs-l">Most Lines</span></div>
+      <div class="hs-div"></div>
+      <div class="hs"><span class="hs-n" id="hs-tetris">0</span><span class="hs-l">Tetrises</span></div>
+    </div>
+  </div>
+  <footer class="ver" id="ver-home"></footer>
+</section>
+
+<!-- ============================ GAME ============================ -->
+<section class="screen" id="screen-game">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-quit" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="hud">
+      <div class="hud-cell"><span class="hud-l">Score</span><span class="hud-n" id="hud-score">0</span></div>
+      <div class="hud-cell"><span class="hud-l" id="hud-lines-l">Lines</span><span class="hud-n" id="hud-lines">0</span></div>
+      <div class="hud-cell"><span class="hud-l">Level</span><span class="hud-n" id="hud-level">0</span></div>
+      <div class="hud-next">
+        <span class="hud-l">Next</span>
+        <canvas id="next-cv" width="80" height="52"></canvas>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-pause" aria-label="Pause">
+      <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="board-wrap" id="board-wrap">
+    <div class="board-frame" id="board-frame">
+      <canvas id="board-cv"></canvas>
+      <div class="board-flash" id="board-flash"></div>
+      <div class="board-pop" id="board-pop"></div>
+    </div>
+  </div>
+
+  <div class="pad" id="pad">
+    <div class="pad-group">
+      <button class="key" data-key="left" aria-label="Left">
+        <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="key" data-key="down" aria-label="Soft drop">
+        <svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="key" data-key="right" aria-label="Right">
+        <svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="pad-group">
+      <button class="key key-alt" data-key="hard" id="key-hard" aria-label="Hard drop" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="key key-rot" data-key="ccw" aria-label="Rotate left">
+        <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.5 5.8M4 6v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="key key-rot" data-key="cw" aria-label="Rotate right">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.5 5.8M20 6v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MODALS ============================ -->
+<div class="veil" id="veil"></div>
+
+<div class="sheet" id="sheet-pause" role="dialog" aria-modal="true">
+  <h3 class="sheet-title">Paused</h3>
+  <div class="stat-panel" id="stat-panel"></div>
+  <div class="sheet-actions">
+    <button class="btn btn-key" id="pause-resume"><span class="btn-label">Resume</span></button>
+    <div class="home-row">
+      <button class="btn btn-ghost" id="pause-restart">Restart</button>
+      <button class="btn btn-ghost" id="pause-quit">Quit</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-over" role="dialog" aria-modal="true">
+  <h3 class="sheet-title" id="over-title">Game Over</h3>
+  <p class="sheet-sub" id="over-sub">The stack reached the ceiling.</p>
+  <div class="score-lines" id="over-lines"></div>
+  <div class="sheet-actions">
+    <button class="btn btn-key" id="over-again"><span class="btn-label">Play Again</span></button>
+    <div class="home-row">
+      <button class="btn btn-ghost" id="over-home">Home</button>
+      <button class="btn btn-ghost" id="over-scores">High Scores</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-how" role="dialog" aria-modal="true">
+  <h3 class="sheet-title">How to Play</h3>
+  <ol class="how-list">
+    <li><b>Drag to steer.</b> Slide your thumb across the board and the piece follows it, one column per cell. Anywhere on the board works.</li>
+    <li><b>Tap to rotate.</b> A quick tap turns the piece clockwise. The buttons below the board do the same, plus counter-clockwise.</li>
+    <li><b>Swipe down to hurry.</b> Pull down and hold to soft drop &mdash; each row you push it earns a point.</li>
+    <li><b>Fill a row</b> and it clears. Four at once is a <b>Tetris</b>, worth 1200 &times; level and more than six singles.</li>
+  </ol>
+  <div class="how-note">
+    <b>This plays like the 1985 cartridge.</b> Nintendo rotation with no wall kicks, the original gravity table,
+    the 16-frame delayed auto shift, NES scoring, and the same slightly unfair piece randomiser.
+    Ghost piece, hard drop and hold are switched off in Settings by default &mdash; the NES had none of them.
+  </div>
+  <div class="sheet-actions"><button class="btn btn-key" data-close><span class="btn-label">Got it</span></button></div>
+</div>
+
+<div class="sheet" id="sheet-scores" role="dialog" aria-modal="true">
+  <h3 class="sheet-title">High Scores</h3>
+  <div class="score-tabs">
+    <button class="seg on" data-score-tab="a">A-Type</button>
+    <button class="seg" data-score-tab="b">B-Type</button>
+  </div>
+  <div class="score-table" id="score-table"></div>
+  <div class="sheet-actions"><button class="btn btn-key" data-close><span class="btn-label">Close</span></button></div>
+</div>
+
+<div class="sheet" id="sheet-settings" role="dialog" aria-modal="true">
+  <h3 class="sheet-title">Settings</h3>
+
+  <div class="set-label">Shell</div>
+  <div class="theme-row">
+    <button class="swatch" data-theme-pick="midnight"><i></i><span>Midnight</span></button>
+    <button class="swatch" data-theme-pick="slate"><i></i><span>Slate</span></button>
+    <button class="swatch" data-theme-pick="arcade"><i></i><span>Arcade</span></button>
+  </div>
+
+  <div class="set-label">Blocks</div>
+  <div class="theme-row">
+    <button class="swatch sw-wide" data-block-pick="nes"><i class="i-nes"></i><span>NES cycle</span></button>
+    <button class="swatch sw-wide" data-block-pick="modern"><i class="i-mod"></i><span>Modern</span></button>
+  </div>
+
+  <div class="set-label">Music <em class="set-note">tap to hear it</em></div>
+  <div class="theme-row music-row">
+    <button class="swatch" data-music-pick="a"><i>A</i><span>Korobeiniki</span></button>
+    <button class="swatch" data-music-pick="b"><i>B</i><span>Bradinsky</span></button>
+    <button class="swatch" data-music-pick="c"><i>C</i><span>Menuet</span></button>
+    <button class="swatch" data-music-pick="off"><i>&#9723;</i><span>Off</span></button>
+  </div>
+  <p class="music-note" id="music-credit"></p>
+
+  <div class="set-label">Sound</div>
+  <div class="toggle-row"><span>Sound effects</span><button class="tog" data-tog="sfx"><i></i></button></div>
+  <div class="toggle-row"><span>Haptics</span><button class="tog" data-tog="haptics"><i></i></button></div>
+
+  <div class="set-label">Controls</div>
+  <div class="toggle-row"><span>Drag &amp; tap on the board</span><button class="tog" data-tog="gestures"><i></i></button></div>
+  <div class="toggle-row"><span>Button pad</span><button class="tog" data-tog="pad"><i></i></button></div>
+
+  <div class="set-label">Modern assists <em class="set-note">off = 1985</em></div>
+  <div class="toggle-row"><span>Ghost piece<em>Show where it lands</em></span><button class="tog" data-tog="ghost"><i></i></button></div>
+  <div class="toggle-row"><span>Hard drop<em>Slam it down instantly</em></span><button class="tog" data-tog="hard"><i></i></button></div>
+  <div class="toggle-row"><span>Grid lines</span><button class="tog" data-tog="grid"><i></i></button></div>
+
+  <div class="sheet-actions">
+    <button class="btn btn-key" data-close><span class="btn-label">Done</span></button>
+    <button class="btn btn-ghost btn-danger" id="btn-wipe">Erase Scores</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-about" role="dialog" aria-modal="true">
+  <h3 class="sheet-title">Tetrix</h3>
+  <p class="about-p">A faithful rebuild of the 1985 falling-block game, with the interface a phone deserves.</p>
+  <p class="about-p">The rules underneath are the originals: Nintendo rotation with no wall kicks, the NTSC gravity table,
+    a 16-frame delayed auto shift repeating every 6, entry delay by lock height, the 40/100/300/1200 payout,
+    and the two-roll randomiser that loves to withhold the long piece. Block colours cycle every ten levels.</p>
+  <p class="about-p">Everything is drawn and synthesised in code &mdash; no bitmaps, no audio files, no network.</p>
+  <p class="about-p">The three tunes are the ones the original picked, and it picked well: all of them were
+    already public domain. <b>Korobeiniki</b> and <b>Bradinsky</b> are Russian folk songs, and the <b>Menuet</b>
+    is Bach, from the third French Suite, BWV 814. These are our own chiptune settings of those melodies.</p>
+  <p class="about-p about-ver" id="ver-about"></p>
+  <div class="sheet-actions">
+    <button class="btn btn-ghost" id="btn-refresh">Check for update</button>
+    <button class="btn btn-key" data-close><span class="btn-label">Close</span></button>
+  </div>
+</div>
+
+<div class="banner" id="update-banner">
+  <span>A new version is ready.</span>
+  <button onclick="location.reload()">Refresh</button>
+  <button class="banner-x" onclick="this.parentElement.classList.remove('show')">&#10005;</button>
+</div>
+<div class="banner" id="install-banner">
+  <span>Install Tetrix</span>
+  <button id="btn-install">Install</button>
+  <button class="banner-x" onclick="this.parentElement.classList.remove('show')">&#10005;</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="pieces.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

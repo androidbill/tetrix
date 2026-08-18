@@ -1,0 +1,16 @@
+{
+  "name": "Tetrix",
+  "short_name": "Tetrix",
+  "description": "The 1985 falling-block classic, rebuilt for your thumbs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080a12",
+  "theme_color": "#080a12",
+  "orientation": "portrait",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
