@@ -1,5 +1,5 @@
-const VERSION = '2026.08.17.04';
-const CACHE   = `tetrix-${VERSION}`;
+const VERSION = '2026.08.17.05';
+const CACHE   = `stacks-${VERSION}`;
 const FILES   = ['./', './index.html', './style.css', './pieces.js',
                  './audio.js', './game.js', './manifest.json', './icon.svg'];
 

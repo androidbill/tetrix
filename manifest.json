@@ -1,7 +1,7 @@
 {
-  "name": "Tetrix",
-  "short_name": "Tetrix",
-  "description": "The 1985 falling-block classic, rebuilt for your thumbs.",
+  "name": "STACKS",
+  "short_name": "STACKS",
+  "description": "A falling-block puzzle built for your thumbs.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

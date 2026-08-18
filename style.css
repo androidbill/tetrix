@@ -1,5 +1,5 @@
 /* ============================================================
-   TETRIX - style.css
+   STACKS - style.css
    ============================================================ */
 
 :root {
@@ -338,6 +338,7 @@ html[data-theme="arcade"] .bg-vignette::after {
 }
 .board-frame {
   position: relative;
+  container-type: inline-size;
   border-radius: 12px;
   background: var(--well);
   box-shadow:
@@ -363,9 +364,10 @@ html[data-theme="arcade"] .bg-vignette::after {
   left: 0; right: 0;
   top: 34%;
   text-align: center;
-  font-size: 30px;
+  font-size: clamp(17px, 8.5cqw, 30px);
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: .06em;
+  white-space: nowrap;
   color: #fff;
   text-shadow: 0 0 18px var(--accent-2), 0 4px 10px rgba(0,0,0,.7);
   opacity: 0;
@@ -516,28 +518,6 @@ html[data-theme="arcade"] .bg-vignette::after {
 [data-theme-pick="midnight"] i { background: linear-gradient(135deg, #1b2450, #3d5dff); }
 [data-theme-pick="slate"] i { background: linear-gradient(135deg, #262c36, #7b8698); }
 [data-theme-pick="arcade"] i { background: linear-gradient(135deg, #072415, #35e08a); }
-/* the music picker reuses the swatch, with a letter where the
-   colour chip would be */
-.music-row .swatch i {
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, .07);
-  font-family: var(--font-num);
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-2);
-}
-.music-row .swatch.on i { background: var(--accent); color: #08101f; }
-.music-row .swatch span { font-size: 10px; }
-.music-note {
-  margin: 8px 0 0;
-  font-size: 11px;
-  color: var(--ink-3);
-  text-align: center;
-  min-height: 15px;
-}
-
 .i-nes { background: linear-gradient(90deg, #3d5dff 0 33%, #31c7f7 33% 66%, #e9edf7 66%); }
 .i-mod { background: linear-gradient(90deg, #22d3ee 0 20%, #facc15 20% 40%, #a855f7 40% 60%, #22c55e 60% 80%, #ef4444 80%); }
 

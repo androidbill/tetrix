@@ -1,13 +1,13 @@
 /* ============================================================
-   TETRIX - game.js
+   STACKS - game.js
    The 1985 rules, driven by a fixed 60 Hz simulation, drawn on a
    canvas sized to whatever phone it lands on.
    ============================================================ */
 (function () {
   'use strict';
 
-  const APP_VERSION = '2026.08.17.04';
-  const SAVE_KEY = 'tetrix.save.v1';
+  const APP_VERSION = '2026.08.17.05';
+  const SAVE_KEY = 'stacks.save.v1';
 
   const D = window.PIECES;
   const COLS = D.COLS, ROWS = D.ROWS;
@@ -22,14 +22,13 @@
      ============================================================ */
   const DEFAULT_SAVE = {
     scores: { a: [], b: [] },
-    tetrises: 0,
+    quads: 0,
     lastMode: 'a',
     lastLevel: 0,
     lastHeight: 0,
     settings: {
       theme: 'midnight',
       blocks: 'nes',
-      music: 'a',      // track key, or 'off'
       sfx: true,
       haptics: true,
       gestures: true,
@@ -48,8 +47,6 @@
       if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_SAVE);
       const s = Object.assign(structuredClone(DEFAULT_SAVE), raw);
       s.settings = Object.assign({}, DEFAULT_SAVE.settings, raw.settings || {});
-      /* music used to be a boolean; coerce rather than migrate */
-      if (typeof s.settings.music === 'boolean') s.settings.music = s.settings.music ? 'a' : 'off';
       s.scores = Object.assign({ a: [], b: [] }, raw.scores || {});
       return s;
     } catch (e) { return structuredClone(DEFAULT_SAVE); }
@@ -85,7 +82,7 @@
     score: 0,
     lines: 0,
     level: 0,
-    tetrises: 0,
+    quads: 0,
     stats: [0, 0, 0, 0, 0, 0, 0],
 
     gravTick: 0,
@@ -235,9 +232,9 @@
       G.phase = 'clear';
       G.clearTimer = 0;
       if (G.clearRows.length === 4) {
-        sfx('tetris');
+        sfx('quad');
         buzz([0, 30, 40, 30]);
-        pop('TETRIS');
+        pop('QuadSTACK');
         flash();
       } else {
         sfx('line');
@@ -277,7 +274,7 @@
 
     G.score += D.LINE_SCORE[n] * (G.level + 1);
     G.lines += n;
-    if (n === 4) { G.tetrises++; save.tetrises = (save.tetrises || 0) + 1; }
+    if (n === 4) { G.quads++; save.quads = (save.quads || 0) + 1; }
 
     const lv = levelFor(G.lines);
     if (lv !== G.level) {
@@ -364,7 +361,6 @@
     G.curtainTick = 0;
     sfx('topout');
     buzz([0, 60, 60, 120]);
-    window.AUDIO.stopMusic();
   }
 
   function curtainTick() {
@@ -383,7 +379,6 @@
     sfx('win');
     pop('CLEARED');
     flash();
-    window.AUDIO.stopMusic();
     G.phase = 'over';
     setTimeout(() => finish(true), 900);
   }
@@ -391,7 +386,6 @@
   function finish(won) {
     G.phase = 'over';
     G.running = false;
-    window.AUDIO.stopMusic();
 
     const entry = {
       score: G.score,
@@ -419,7 +413,7 @@
       ['Score', G.score.toLocaleString()],
       ['Lines', G.lines],
       ['Level reached', G.level],
-      ['Tetrises', G.tetrises]
+      ['QuadSTACKs', G.quads]
     ];
     $('#over-lines').innerHTML = rows.map(r =>
       `<div class="sl"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('') +
@@ -443,7 +437,7 @@
     G.goal = 25;
     G.score = 0;
     G.lines = 0;
-    G.tetrises = 0;
+    G.quads = 0;
     G.stats = [0, 0, 0, 0, 0, 0, 0];
     G.prev = -1;
     G.won = false;
@@ -452,7 +446,6 @@
     G.clearRows = [];
     held.left = held.right = held.down = false;
     G.dasDir = 0; G.dasCharge = 0; G.softRows = 0;
-    G.urgent = false;
 
     if (G.mode === 'b') fillGarbage(D.BTYPE_ROWS[G.heightSet]);
 
@@ -468,8 +461,6 @@
     G.areTimer = 14;
 
     window.AUDIO.unlock();
-    window.AUDIO.setUrgent(false);
-    if (save.settings.music !== 'off') window.AUDIO.startMusic();
   }
 
   function fillGarbage(rows) {
@@ -682,12 +673,6 @@
       void el.offsetWidth;
       el.classList.add('bump');
     }
-    /* The cartridge sped its music up once the stack got tall.
-       Two thresholds, so a stack hovering at the line does not
-       make the tempo flap back and forth. */
-    const top = stackTop();
-    if (!G.urgent && top <= 8) { G.urgent = true; window.AUDIO.setUrgent(true); }
-    else if (G.urgent && top >= 11) { G.urgent = false; window.AUDIO.setUrgent(false); }
   }
 
   function stackTop() {
@@ -750,8 +735,6 @@
     $('#veil').classList.remove('show');
     $$('.sheet').forEach(s => s.classList.remove('show'));
     openSheet = null;
-    /* kill a sound-test preview, but never the music of a live game */
-    if (!G.running || G.paused) window.AUDIO.stopMusic();
   }
 
   /* ============================================================
@@ -762,7 +745,6 @@
     G.paused = true;
     held.left = held.right = held.down = false;
     $$('.key').forEach(k => k.classList.remove('down'));
-    window.AUDIO.stopMusic();
     paintStats();
     sheet('pause');
   }
@@ -770,7 +752,6 @@
     if (!G.running) return;
     G.paused = false;
     closeSheet();
-    if (save.settings.music !== 'off') window.AUDIO.startMusic();
   }
 
   function paintStats() {
@@ -835,7 +816,7 @@
     const lines = all.reduce((m, e) => Math.max(m, e.lines), 0);
     $('#hs-score').textContent = top.toLocaleString();
     $('#hs-lines').textContent = lines;
-    $('#hs-tetris').textContent = save.tetrises || 0;
+    $('#hs-quads').textContent = save.quads || 0;
     $('#btn-play-sub').textContent =
       (pickMode === 'a' ? 'A-Type' : 'B-Type') + ' · Level ' + pickLevel +
       (pickMode === 'b' ? ' · Height ' + pickHeight : '');
@@ -978,16 +959,9 @@
     $$('.tog').forEach(b => b.classList.toggle('on', !!st[b.dataset.tog]));
     $$('[data-theme-pick]').forEach(b => b.classList.toggle('on', b.dataset.themePick === st.theme));
     $$('[data-block-pick]').forEach(b => b.classList.toggle('on', b.dataset.blockPick === st.blocks));
-    $$('[data-music-pick]').forEach(b => b.classList.toggle('on', b.dataset.musicPick === st.music));
-    const credit = $('#music-credit');
-    if (credit) {
-      const tk = window.AUDIO.tracks().find(t => t.key === st.music);
-      credit.textContent = tk ? tk.name + ' — ' + tk.credit : 'Silence.';
-    }
     $('#pad').hidden = !st.pad;
     $('#key-hard').hidden = !st.hard;
     window.AUDIO.setSfx(st.sfx);
-    window.AUDIO.setMusic(st.music);
     readWell();
     if (screen === 'game') { layout(); paintNext(); }
   }
@@ -1034,7 +1008,6 @@
     G.running = false;
     G.paused = false;
     G.phase = 'idle';
-    window.AUDIO.stopMusic();
     closeSheet();
     go('home');
     paintHome();
@@ -1060,17 +1033,6 @@
     if (k === 'sfx' && save.settings.sfx) sfx('tap');
   }));
 
-  /* Picking a track auditions it straight away, the way the
-     cartridge's sound-select screen did. closeSheet() stops the
-     preview again unless a game is actually running. */
-  $$('[data-music-pick]').forEach(b => b.addEventListener('click', () => {
-    save.settings.music = b.dataset.musicPick;
-    persist();
-    applySettings();
-    window.AUDIO.unlock();
-    if (save.settings.music === 'off') window.AUDIO.stopMusic();
-    else window.AUDIO.startMusic();
-  }));
   $$('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
     save.settings.theme = b.dataset.themePick; persist(); applySettings(); sfx('tap');
   }));
@@ -1081,7 +1043,7 @@
   $('#btn-wipe').addEventListener('click', () => {
     if (!confirm('Erase every high score?')) return;
     save.scores = { a: [], b: [] };
-    save.tetrises = 0;
+    save.quads = 0;
     persist();
     paintHome();
     closeSheet();
@@ -1177,5 +1139,5 @@
   /* `step` and `held` are exported so the simulation can be driven a
      frame at a time from the console, which is the only way to check
      the NES timings without a stopwatch. */
-  window.TETRIX = { G, save, held, step, startGame, quit, APP_VERSION };
+  window.STACKS = { G, save, held, step, startGame, quit, APP_VERSION };
 })();

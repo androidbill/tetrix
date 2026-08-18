@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>Tetrix</title>
+<title>STACKS</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#080a12">
-<meta name="description" content="Tetrix - the 1985 falling-block classic, rebuilt for your thumbs.">
+<meta name="description" content="STACKS - a falling-block puzzle built for your thumbs.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tetrix">
+<meta name="apple-mobile-web-app-title" content="STACKS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +27,7 @@
   <div class="home-inner">
     <div class="logo" id="logo-slot"></div>
 
-    <h1 class="wordmark"><span>TETRIX</span></h1>
+    <h1 class="wordmark"><span>STACKS</span></h1>
     <p class="tagline">Ten wide, twenty deep, no mercy.</p>
 
     <div class="home-actions">
@@ -79,7 +79,7 @@
       <div class="hs-div"></div>
       <div class="hs"><span class="hs-n" id="hs-lines">0</span><span class="hs-l">Most Lines</span></div>
       <div class="hs-div"></div>
-      <div class="hs"><span class="hs-n" id="hs-tetris">0</span><span class="hs-l">Tetrises</span></div>
+      <div class="hs"><span class="hs-n" id="hs-quads">0</span><span class="hs-l">QuadSTACKs</span></div>
     </div>
   </div>
   <footer class="ver" id="ver-home"></footer>
@@ -173,7 +173,7 @@
     <li><b>Drag to steer.</b> Slide your thumb across the board and the piece follows it, one column per cell. Anywhere on the board works.</li>
     <li><b>Tap to rotate.</b> A quick tap turns the piece clockwise. The buttons below the board do the same, plus counter-clockwise.</li>
     <li><b>Swipe down to hurry.</b> Pull down and hold to soft drop &mdash; each row you push it earns a point.</li>
-    <li><b>Fill a row</b> and it clears. Four at once is a <b>Tetris</b>, worth 1200 &times; level and more than six singles.</li>
+    <li><b>Fill a row</b> and it clears. Four at once is a <b>QuadSTACK</b>, worth 1200 &times; level and more than six singles.</li>
   </ol>
   <div class="how-note">
     <b>This plays like the 1985 cartridge.</b> Nintendo rotation with no wall kicks, the original gravity table,
@@ -209,15 +209,6 @@
     <button class="swatch sw-wide" data-block-pick="modern"><i class="i-mod"></i><span>Modern</span></button>
   </div>
 
-  <div class="set-label">Music <em class="set-note">tap to hear it</em></div>
-  <div class="theme-row music-row">
-    <button class="swatch" data-music-pick="a"><i>A</i><span>Korobeiniki</span></button>
-    <button class="swatch" data-music-pick="b"><i>B</i><span>Bradinsky</span></button>
-    <button class="swatch" data-music-pick="c"><i>C</i><span>Menuet</span></button>
-    <button class="swatch" data-music-pick="off"><i>&#9723;</i><span>Off</span></button>
-  </div>
-  <p class="music-note" id="music-credit"></p>
-
   <div class="set-label">Sound</div>
   <div class="toggle-row"><span>Sound effects</span><button class="tog" data-tog="sfx"><i></i></button></div>
   <div class="toggle-row"><span>Haptics</span><button class="tog" data-tog="haptics"><i></i></button></div>
@@ -238,15 +229,12 @@
 </div>
 
 <div class="sheet" id="sheet-about" role="dialog" aria-modal="true">
-  <h3 class="sheet-title">Tetrix</h3>
+  <h3 class="sheet-title">STACKS</h3>
   <p class="about-p">A faithful rebuild of the 1985 falling-block game, with the interface a phone deserves.</p>
   <p class="about-p">The rules underneath are the originals: Nintendo rotation with no wall kicks, the NTSC gravity table,
     a 16-frame delayed auto shift repeating every 6, entry delay by lock height, the 40/100/300/1200 payout,
     and the two-roll randomiser that loves to withhold the long piece. Block colours cycle every ten levels.</p>
   <p class="about-p">Everything is drawn and synthesised in code &mdash; no bitmaps, no audio files, no network.</p>
-  <p class="about-p">The three tunes are the ones the original picked, and it picked well: all of them were
-    already public domain. <b>Korobeiniki</b> and <b>Bradinsky</b> are Russian folk songs, and the <b>Menuet</b>
-    is Bach, from the third French Suite, BWV 814. These are our own chiptune settings of those melodies.</p>
   <p class="about-p about-ver" id="ver-about"></p>
   <div class="sheet-actions">
     <button class="btn btn-ghost" id="btn-refresh">Check for update</button>
@@ -260,7 +248,7 @@
   <button class="banner-x" onclick="this.parentElement.classList.remove('show')">&#10005;</button>
 </div>
 <div class="banner" id="install-banner">
-  <span>Install Tetrix</span>
+  <span>Install STACKS</span>
   <button id="btn-install">Install</button>
   <button class="banner-x" onclick="this.parentElement.classList.remove('show')">&#10005;</button>
 </div>

@@ -1,9 +1,9 @@
-# Tetrix
+# STACKS
 
 A falling-block puzzle game for the phone, built as a faithful reconstruction of
 the rules of the classic NES original with a modern mobile-first interface.
 
-**Play it: https://androidbill.github.io/tetrix/**
+**Play it: https://androidbill.github.io/stacks/**
 
 Install it from the browser menu and it runs offline as a standalone app.
 
@@ -34,19 +34,6 @@ Settings labels that group "off = 1985".
 Drag anywhere on the board to steer, one column per cell of travel. Tap to
 rotate. Drag down to soft drop. There's a button pad too, and either scheme can
 be switched off on its own.
-
-## Music
-
-Three selectable tracks, in the same slots the original used:
-
-- **A** — *Korobeiniki*, Russian folk song, 1860s
-- **B** — *Bradinsky*, Russian folk song, traditional
-- **C** — *Menuet*, J. S. Bach, French Suite No. 3, BWV 814
-
-All three compositions are in the public domain — that is why the original could
-use them, and why this can too. **These are original arrangements of those
-melodies, written for this project.** No audio was taken from any other game and
-no other arrangement was transcribed.
 
 ## Build
 

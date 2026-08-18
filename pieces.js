@@ -1,5 +1,5 @@
 /* ============================================================
-   TETRIX - pieces.js
+   STACKS - pieces.js
    Tetromino geometry, the NES timing tables, and the colour cycle.
    Everything here is data; game.js owns the behaviour.
    ============================================================ */
