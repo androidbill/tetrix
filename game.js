@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2026.08.17.03';
+  const APP_VERSION = '2026.08.17.04';
   const SAVE_KEY = 'tetrix.save.v1';
 
   const D = window.PIECES;

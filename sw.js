@@ -1,4 +1,4 @@
-const VERSION = '2026.08.17.03';
+const VERSION = '2026.08.17.04';
 const CACHE   = `tetrix-${VERSION}`;
 const FILES   = ['./', './index.html', './style.css', './pieces.js',
                  './audio.js', './game.js', './manifest.json', './icon.svg'];

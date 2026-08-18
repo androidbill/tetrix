@@ -258,6 +258,60 @@
 
   let track = TRACKS.a;
 
+  /* ------------------------------------------------------------
+     PLAYBACK SESSIONS
+
+     A whole loop is scheduled up front, so at any moment there can
+     be twenty-odd seconds of oscillators already queued. Ducking a
+     shared gain node does NOT cancel them - it only hides them, and
+     restoring that gain brings every queued note back. That is how
+     switching A -> B -> C used to end up playing all three at once.
+
+     So each run of the music gets its own gain node and its own
+     list of voices. Ending a session fades that node, stops every
+     oscillator it owns, and throws the node away. A new session is
+     therefore always silent apart from its own notes.
+     ------------------------------------------------------------ */
+  let musGain = null;
+  let voices = [];
+
+  function newSession() {
+    musGain = ctx.createGain();
+    musGain.gain.value = 1;
+    musGain.connect(musBus);
+    voices = [];
+  }
+
+  function endSession() {
+    if (!musGain) return;
+    const g = musGain, mine = voices;
+    musGain = null;
+    voices = [];
+
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(0, t + 0.09);
+
+    /* Stop after the fade so it does not click. Anything scheduled
+       to start later than this never sounds at all. */
+    for (let i = 0; i < mine.length; i++) {
+      try { mine[i].onended = null; mine[i].stop(t + 0.1); } catch (e) {}
+    }
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 500);
+  }
+
+  /* A music note, owned by the current session. */
+  function note(freq, t0, dur, gain, type) {
+    if (!musGain) return;
+    const o = pulse(musGain, freq, t0, dur, gain, type);
+    voices.push(o);
+    o.onended = () => {
+      const i = voices.indexOf(o);
+      if (i >= 0) voices.splice(i, 1);
+    };
+  }
+
   function scheduleLoop(startAt, id) {
     const tk = track;
     const beat = 60 / (tk.bpm * (speedUp ? 1.22 : 1));
@@ -266,7 +320,7 @@
     for (let i = 0; i < tk.lead.length; i++) {
       const n = tk.lead[i][0], len = tk.lead[i][1];
       const dur = len * beat;
-      if (n) pulse(musBus, mtof(n), t, Math.max(0.06, dur * 0.92), 0.2);
+      if (n) note(mtof(n), t, Math.max(0.06, dur * 0.92), 0.2);
       t += dur;
     }
 
@@ -275,8 +329,8 @@
       const base = startAt + bar * tk.meter * beat;
       for (let j = 0; j < tk.bass.length; j++) {
         const off = tk.bass[j][0], iv = tk.bass[j][1];
-        pulse(musBus, mtof(root + iv), base + off * beat,
-              beat * 0.8, iv ? 0.1 : 0.24, 'triangle');
+        note(mtof(root + iv), base + off * beat,
+             beat * 0.8, iv ? 0.1 : 0.24, 'triangle');
       }
     }
 
@@ -289,22 +343,18 @@
   function startMusic() {
     if (!musOn || playing) return;
     if (!ready()) return;
+    endSession();          // never leave a previous session sounding
+    newSession();
     playing = true;
     loopId++;
-    musBus.gain.cancelScheduledValues(ctx.currentTime);
-    musBus.gain.setValueAtTime(0.34, ctx.currentTime);
     scheduleLoop(ctx.currentTime + 0.12, loopId);
   }
 
   function stopMusic() {
-    if (!playing) return;
     playing = false;
     loopId++;
     clearTimeout(loopTimer);
-    const t = ctx.currentTime;
-    musBus.gain.cancelScheduledValues(t);
-    musBus.gain.setValueAtTime(musBus.gain.value, t);
-    musBus.gain.linearRampToValueAtTime(0, t + 0.12);
+    if (ctx) endSession();
   }
 
   window.AUDIO = {
@@ -315,18 +365,21 @@
       if (fn) { try { fn(); } catch (e) { /* a locked context can still throw */ } }
     },
     setSfx(on) { sfxOn = !!on; },
-    /* Takes a track key, or 'off'. Switching while the music is
-       already running restarts it on the new tune. */
+    /* Takes a track key, or 'off'. Called on every settings change,
+       so it must be inert when the track has not actually moved -
+       otherwise the music restarts each time a toggle is flipped. */
     setMusic(key) {
       if (!key || key === 'off' || !TRACKS[key]) {
         musOn = false;
         stopMusic();
         return;
       }
-      const changed = track.key !== key;
       musOn = true;
+      if (track.key === key) return;
       track = TRACKS[key];
-      if (changed && playing) { stopMusic(); setTimeout(startMusic, 140); }
+      /* Swap synchronously: sessions are independent, so the old one
+         fades out while the new one comes straight in. */
+      if (playing) { stopMusic(); startMusic(); }
     },
     tracks() {
       return Object.keys(TRACKS).map(k => ({
